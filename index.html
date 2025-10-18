@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>服务评价 - 研途导航</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        
+        * {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        
+        body {
+            background: #F8F9FC;
+            min-height: 100vh;
+        }
+        
+        .card-shadow {
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            transition: all 0.3s ease;
+        }
+        
+        .card-shadow:hover {
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-primary {
+            background: #5B6FED;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            background: #4A5FDC;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(91, 111, 237, 0.3);
+        }
+        
+        .nav-link {
+            color: #6B7280;
+            transition: color 0.2s;
+        }
+        
+        .nav-link:hover {
+            color: #5B6FED;
+        }
+        
+        .nav-link.active {
+            color: #5B6FED;
+            font-weight: 600;
+        }
+        
+        .top-nav {
+            background: white;
+            border-bottom: 1px solid #F0F0F0;
+        }
+        
+        .theme-primary {
+            color: #5B6FED;
+        }
+        
+        .theme-bg-primary {
+            background: #5B6FED;
+        }
+        
+        /* 星星评分样式 */
+        .star-rating {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .star {
+            font-size: 48px;
+            color: #E5E7EB;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .star:hover,
+        .star.active {
+            color: #FCD34D;
+            transform: scale(1.1);
+        }
+        
+        .star.filled {
+            color: #FCD34D;
+        }
+        
+        /* 标签选择样式 */
+        .tag-item {
+            padding: 12px 24px;
+            border: 2px solid #E5E7EB;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: white;
+        }
+        
+        .tag-item:hover {
+            border-color: #5B6FED;
+            background: #F0F2FF;
+        }
+        
+        .tag-item.selected {
+            border-color: #5B6FED;
+            background: #5B6FED;
+            color: white;
+        }
+        
+        @keyframes checkmark {
+            0% {
+                transform: scale(0) rotate(45deg);
+            }
+            50% {
+                transform: scale(1.2) rotate(45deg);
+            }
+            100% {
+                transform: scale(1) rotate(45deg);
+            }
+        }
+        
+        .checkmark-circle {
+            animation: checkmark 0.6s ease-out;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .animate-fade-in {
+            animation: fadeInUp 0.6s ease-out;
+        }
+        
+        textarea {
+            resize: none;
+        }
+        
+        .success-icon {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 20px 60px rgba(16, 185, 129, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <nav class="top-nav sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-8 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-10">
+                    <!-- Logo -->
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-2xl theme-bg-primary flex items-center justify-center shadow-sm">
+                            <i class="fas fa-route text-white text-lg"></i>
+                        </div>
+                        <div>
+                            <div class="text-xl font-bold text-gray-900">研途导航</div>
+                            <div class="text-xs text-gray-400">Graduate Journey</div>
+                        </div>
+                    </div>
+                    
+                    <!-- 导航菜单 -->
+                    <div class="flex items-center gap-8 text-sm">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-newspaper mr-1"></i>
+                            资讯中心
+                        </a>
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-robot mr-1"></i>
+                            AI助手
+                        </a>
+                        <a href="#" class="nav-link active">
+                            <i class="fas fa-users mr-1"></i>
+                            导师社区
+                        </a>
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-user-circle mr-1"></i>
+                            个人中心
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- 右侧功能区 -->
+                <div class="flex items-center gap-4">
+                    <div class="relative">
+                        <input type="text" 
+                               placeholder="搜索导师、院校..." 
+                               class="w-64 px-4 py-2 pl-10 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-blue-300 focus:bg-white transition-all">
+                        <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+                    </div>
+                    
+                    <button class="relative w-10 h-10 rounded-xl hover:bg-gray-50 flex items-center justify-center transition-all">
+                        <i class="far fa-bell text-gray-600 text-lg"></i>
+                        <span class="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center">3</span>
+                    </button>
+                    
+                    <div class="flex items-center gap-3 pl-4 border-l border-gray-200">
+                        <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&h=100&fit=crop" 
+                             class="w-10 h-10 rounded-xl object-cover border-2 border-gray-100" alt="用户头像">
+                        <div class="text-sm">
+                            <div class="font-semibold text-gray-900">张同学</div>
+                            <div class="text-xs text-gray-500">普通会员</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 面包屑导航 -->
+    <div class="max-w-7xl mx-auto px-8 py-6">
+        <div class="flex items-center gap-2 text-sm text-gray-500">
+            <a href="#" class="hover:text-blue-600 transition-colors">首页</a>
+            <i class="fas fa-chevron-right text-xs"></i>
+            <a href="#" class="hover:text-blue-600 transition-colors">我的订单</a>
+            <i class="fas fa-chevron-right text-xs"></i>
+            <span class="theme-primary font-medium">服务评价</span>
+        </div>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="max-w-5xl mx-auto px-8 pb-16">
+        <div class="animate-fade-in">
+            <!-- 服务完成状态 -->
+            <div class="text-center mb-10">
+                <div class="success-icon mx-auto mb-6 checkmark-circle">
+                    <i class="fas fa-check text-white text-6xl"></i>
+                </div>
+                <h1 class="text-4xl font-bold text-gray-900 mb-3">服务已完成</h1>
+                <p class="text-lg text-gray-500">感谢您使用研途导航，期待您的宝贵评价</p>
+            </div>
+
+            <!-- 订单信息回顾 -->
+            <div class="bg-white rounded-3xl p-8 card-shadow mb-8">
+                <div class="flex items-start gap-6">
+                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=200&fit=crop" 
+                         class="w-24 h-24 rounded-2xl object-cover border-4 border-gray-50" alt="林谦">
+                    
+                    <div class="flex-1">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h2 class="text-2xl font-bold text-gray-900 mb-2">林谦 - 基础咨询</h2>
+                                <div class="flex items-center gap-4 text-sm text-gray-500">
+                                    <div class="flex items-center gap-2">
+                                        <i class="far fa-calendar theme-primary"></i>
+                                        <span>2025年10月17日</span>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <i class="far fa-clock theme-primary"></i>
+                                        <span>14:00 - 14:30</span>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <i class="fas fa-video theme-primary"></i>
+                                        <span>30分钟视频咨询</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-3xl font-bold theme-primary mb-1">¥199</div>
+                                <div class="px-3 py-1 bg-green-100 text-green-700 rounded-lg text-sm font-semibold inline-block">
+                                    <i class="fas fa-check-circle mr-1"></i>已完成
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-gray-50 rounded-2xl p-5">
+                            <div class="flex items-center gap-2 mb-3">
+                                <i class="fas fa-comment-dots theme-primary"></i>
+                                <span class="font-semibold text-gray-900">服务总结</span>
+                            </div>
+                            <p class="text-gray-600 text-sm leading-relaxed">
+                                本次咨询主要围绕美国CS方向研究生申请展开，包括选校定位、文书思路、推荐信准备等方面。
+                                导师提供了详细的申请时间规划建议，并针对个人背景给出了具体的提升方向。
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 评价表单 -->
+            <div class="bg-white rounded-3xl p-10 card-shadow">
+                <h2 class="text-2xl font-bold text-gray-900 mb-8 flex items-center gap-3">
+                    <div class="w-10 h-10 theme-bg-primary rounded-xl flex items-center justify-center">
+                        <i class="fas fa-star text-white"></i>
+                    </div>
+                    为本次服务打分
+                </h2>
+                
+                <!-- 星级评分 -->
+                <div class="mb-10">
+                    <div class="text-center mb-6">
+                        <div class="star-rating justify-center mb-4" id="starRating">
+                            <i class="fas fa-star star" data-rating="1"></i>
+                            <i class="fas fa-star star" data-rating="2"></i>
+                            <i class="fas fa-star star" data-rating="3"></i>
+                            <i class="fas fa-star star" data-rating="4"></i>
+                            <i class="fas fa-star star" data-rating="5"></i>
+                        </div>
+                        <div class="text-2xl font-bold theme-primary mb-2" id="ratingText">请选择评分</div>
+                        <p class="text-gray-500 text-sm" id="ratingDesc">点击星星进行评分</p>
+                    </div>
+                </div>
+
+                <!-- 快速标签评价 -->
+                <div class="mb-8">
+                    <h3 class="font-bold text-gray-900 mb-4 flex items-center gap-2">
+                        <i class="fas fa-tags theme-primary"></i>
+                        选择标签（可多选）
+                    </h3>
+                    <div class="flex flex-wrap gap-3">
+                        <div class="tag-item" data-tag="专业">
+                            <i class="fas fa-check-circle mr-2 hidden"></i>
+                            专业知识扎实
+                        </div>
+                        <div class="tag-item" data-tag="耐心">
+                            <i class="fas fa-check-circle mr-2 hidden"></i>
+                            耐心细致
+                        </div>
+                        <div class="tag-item" data-tag="高效">
+                            <i class="fas fa-check-circle mr-2 hidden"></i>
+                            高效专业
+                        </div>
+                        <div class="tag-item" data-tag="建议">
+                            <i class="fas fa-check-circle mr-2 hidden"></i>
+                            建议实用
+                        </div>
+                        <div class="tag-item" data-tag="负责">
+                            <i class="fas fa-check-circle mr-2 hidden"></i>
+                            认真负责
+                        </div>
+                        <div class="tag-item" data-tag="热情">
+                            <i class="fas fa-check-circle mr-2 hidden"></i>
+                            热情友好
+                        </div>
+                        <div class="tag-item" data-tag="经验">
+                            <i class="fas fa-check-circle mr-2 hidden"></i>
+                            经验丰富
+                        </div>
+                        <div class="tag-item" data-tag="响应">
+                            <i class="fas fa-check-circle mr-2 hidden"></i>
+                            响应及时
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 文字评价 -->
+                <div class="mb-8">
+                    <h3 class="font-bold text-gray-900 mb-4 flex items-center gap-2">
+                        <i class="fas fa-pen theme-primary"></i>
+                        详细评价
+                        <span class="text-sm font-normal text-gray-400 ml-2">（选填）</span>
+                    </h3>
+                    <textarea 
+                        id="reviewText"
+                        class="w-full h-40 px-6 py-4 border-2 border-gray-200 rounded-2xl focus:outline-none focus:border-blue-400 transition-all text-gray-700"
+                        placeholder="分享您的咨询体验，帮助其他同学更好地了解这位导师...&#10;&#10;您可以从以下方面展开：&#10;• 导师的专业水平和经验&#10;• 沟通过程中的感受&#10;• 获得的帮助和收获&#10;• 对其他同学的建议"></textarea>
+                    <div class="flex items-center justify-between mt-2">
+                        <span class="text-xs text-gray-400">您的真实评价将帮助我们持续改进服务质量</span>
+                        <span class="text-xs text-gray-400" id="charCount">0 / 500</span>
+                    </div>
+                </div>
+
+                <!-- 匿名选项 -->
+                <div class="mb-8">
+                    <label class="flex items-center gap-3 cursor-pointer p-5 bg-gray-50 rounded-2xl hover:bg-gray-100 transition-all">
+                        <input type="checkbox" id="anonymous" class="w-5 h-5 theme-primary rounded">
+                        <div class="flex-1">
+                            <div class="font-semibold text-gray-900">匿名评价</div>
+                            <div class="text-sm text-gray-500">评价将以匿名方式展示，保护您的隐私</div>
+                        </div>
+                        <i class="fas fa-user-secret text-gray-400 text-2xl"></i>
+                    </label>
+                </div>
+
+                <!-- 提交按钮 -->
+                <div class="flex items-center gap-4">
+                    <button class="flex-1 btn-primary text-white py-4 rounded-2xl font-bold text-lg flex items-center justify-center gap-2 shadow-lg" id="submitBtn">
+                        <i class="fas fa-paper-plane"></i>
+                        提交评价
+                    </button>
+                    <button class="px-8 py-4 border-2 border-gray-200 text-gray-700 rounded-2xl font-semibold hover:bg-gray-50 transition-all">
+                        稍后再评
+                    </button>
+                </div>
+
+                <!-- 温馨提示 -->
+                <div class="mt-6 flex items-start gap-3 p-4 bg-blue-50 rounded-2xl">
+                    <i class="fas fa-info-circle theme-primary text-lg mt-0.5"></i>
+                    <div class="text-sm text-gray-700">
+                        <span class="font-semibold">提示：</span>
+                        您的评价将在审核通过后公开展示，感谢您的真诚反馈！评价一经提交将无法修改，请谨慎填写。
+                    </div>
+                </div>
+            </div>
+
+            <!-- 相关推荐 -->
+            <div class="mt-8 bg-gradient-to-br from-purple-50 to-pink-50 rounded-3xl p-8 border border-purple-100">
+                <div class="flex items-center justify-between mb-6">
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-900 mb-2">继续探索优质导师</h3>
+                        <p class="text-gray-600">基于您的咨询记录，为您推荐相似领域的导师</p>
+                    </div>
+                    <button class="px-6 py-3 theme-bg-primary text-white rounded-xl font-semibold hover:opacity-90 transition-all">
+                        查看推荐
+                    </button>
+                </div>
+                <div class="grid grid-cols-3 gap-4">
+                    <div class="bg-white rounded-2xl p-4 hover:shadow-lg transition-all cursor-pointer">
+                        <div class="flex items-center gap-3 mb-3">
+                            <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop" 
+                                 class="w-12 h-12 rounded-xl object-cover" alt="">
+                            <div>
+                                <div class="font-semibold text-gray-900">王老师</div>
+                                <div class="text-xs text-gray-500">斯坦福大学 · CS</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 text-xs">
+                            <div class="flex items-center">
+                                <i class="fas fa-star text-yellow-400 text-sm"></i>
+                                <span class="ml-1 font-semibold">4.9</span>
+                            </div>
+                            <span class="text-gray-400">·</span>
+                            <span class="text-gray-600">68次咨询</span>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-2xl p-4 hover:shadow-lg transition-all cursor-pointer">
+                        <div class="flex items-center gap-3 mb-3">
+                            <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop" 
+                                 class="w-12 h-12 rounded-xl object-cover" alt="">
+                            <div>
+                                <div class="font-semibold text-gray-900">李学姐</div>
+                                <div class="text-xs text-gray-500">MIT · 数据科学</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 text-xs">
+                            <div class="flex items-center">
+                                <i class="fas fa-star text-yellow-400 text-sm"></i>
+                                <span class="ml-1 font-semibold">5.0</span>
+                            </div>
+                            <span class="text-gray-400">·</span>
+                            <span class="text-gray-600">143次咨询</span>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-2xl p-4 hover:shadow-lg transition-all cursor-pointer">
+                        <div class="flex items-center gap-3 mb-3">
+                            <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=100&h=100&fit=crop" 
+                                 class="w-12 h-12 rounded-xl object-cover" alt="">
+                            <div>
+                                <div class="font-semibold text-gray-900">张博士</div>
+                                <div class="text-xs text-gray-500">CMU · 机器学习</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 text-xs">
+                            <div class="flex items-center">
+                                <i class="fas fa-star text-yellow-400 text-sm"></i>
+                                <span class="ml-1 font-semibold">4.8</span>
+                            </div>
+                            <span class="text-gray-400">·</span>
+                            <span class="text-gray-600">95次咨询</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 星级评分功能
+        const stars = document.querySelectorAll('.star');
+        const ratingText = document.getElementById('ratingText');
+        const ratingDesc = document.getElementById('ratingDesc');
+        let currentRating = 0;
+
+        const ratingTexts = {
+            1: { text: '非常不满意', desc: '服务体验很差，需要改进', color: '#EF4444' },
+            2: { text: '不太满意', desc: '服务有待提升', color: '#F59E0B' },
+            3: { text: '一般', desc: '服务基本符合预期', color: '#10B981' },
+            4: { text: '满意', desc: '服务质量不错', color: '#3B82F6' },
+            5: { text: '非常满意', desc: '服务超出预期，强烈推荐！', color: '#8B5CF6' }
+        };
+
+        stars.forEach(star => {
+            star.addEventListener('click', function() {
+                currentRating = parseInt(this.dataset.rating);
+                updateStars(currentRating);
+                updateRatingText(currentRating);
+            });
+
+            star.addEventListener('mouseenter', function() {
+                const rating = parseInt(this.dataset.rating);
+                updateStars(rating);
+            });
+        });
+
+        document.getElementById('starRating').addEventListener('mouseleave', function() {
+            updateStars(currentRating);
+            if (currentRating > 0) {
+                updateRatingText(currentRating);
+            }
+        });
+
+        function updateStars(rating) {
+            stars.forEach((star, index) => {
+                if (index < rating) {
+                    star.classList.add('filled');
+                } else {
+                    star.classList.remove('filled');
+                }
+            });
+        }
+
+        function updateRatingText(rating) {
+            const data = ratingTexts[rating];
+            ratingText.textContent = data.text;
+            ratingText.style.color = data.color;
+            ratingDesc.textContent = data.desc;
+        }
+
+        // 标签选择功能
+        const tags = document.querySelectorAll('.tag-item');
+        tags.forEach(tag => {
+            tag.addEventListener('click', function() {
+                this.classList.toggle('selected');
+                const icon = this.querySelector('i');
+                icon.classList.toggle('hidden');
+            });
+        });
+
+        // 字数统计
+        const reviewText = document.getElementById('reviewText');
+        const charCount = document.getElementById('charCount');
+        reviewText.addEventListener('input', function() {
+            const count = this.value.length;
+            charCount.textContent = `${count} / 500`;
+            if (count > 500) {
+                this.value = this.value.substring(0, 500);
+                charCount.textContent = '500 / 500';
+            }
+        });
+
+        // 提交评价
+        document.getElementById('submitBtn').addEventListener('click', function() {
+            if (currentRating === 0) {
+                alert('请先进行星级评分');
+                return;
+            }
+            
+            const selectedTags = Array.from(document.querySelectorAll('.tag-item.selected'))
+                .map(tag => tag.dataset.tag);
+            const review = reviewText.value;
+            const isAnonymous = document.getElementById('anonymous').checked;
+            
+            this.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>提交中...';
+            this.disabled = true;
+            
+            setTimeout(() => {
+                alert(`评价提交成功！\n评分：${currentRating}星\n标签：${selectedTags.join(', ')}\n匿名：${isAnonymous ? '是' : '否'}`);
+                window.location.href = '#';
+            }, 1500);
+        });
+    </script>
+</body>
+</html>
